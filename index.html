@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Star Deals Finance</title>
+<meta name="description" content="Home, car, personal and business loans. We compare lenders, explain every option clearly and manage it all through to settlement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: navy hero with drifting gold stars and a live loan picker, then light sections that rise into place as you scroll. */
+:root {
+  --navy: #0e1b38;
+  --navy-2: #16274d;
+  --navy-3: #22386a;
+  --gold: #b8862b;          /* deep gold */
+  --gold-bright: #e0b45a;
+  --paper: #f6f7fb;
+  --white: #ffffff;
+  --ink: #142037;
+  --muted: #5b6680;
+  --line: #e3e6ef;
+  --head: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--head); margin: 0; text-wrap: balance; letter-spacing: -0.02em; }
+p { margin: 0; }
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.eyebrow { font: 700 0.74rem var(--head); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 24px; border-radius: 999px; border: 1px solid transparent;
+  font: 700 0.95rem var(--head); text-decoration: none; cursor: pointer;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: var(--navy); box-shadow: 0 8px 24px -10px rgba(184,134,43,.8); }
+.btn-gold:hover { box-shadow: 0 14px 30px -10px rgba(184,134,43,.9); }
+.btn-gold::after { /* shine sweep */
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  animation: shine 4.5s var(--ease) infinite 1.5s;
+}
+@keyframes shine { 0%, 70% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(160%) skewX(-20deg); } }
+.btn-line { color: var(--white); border-color: rgba(255,255,255,.35); }
+.btn-line:hover { border-color: var(--white); background: rgba(255,255,255,.06); }
+.btn .arrow { transition: transform .25s var(--ease); }
+.btn:hover .arrow { transform: translateX(4px); }
+
+/* ---------- Header ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--navy); }
+.site-header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+  transition: background .3s, box-shadow .3s, backdrop-filter .3s;
+}
+.site-header.scrolled { background: rgba(14,27,56,.88); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -18px rgba(0,0,0,.6); }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 18px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--white); }
+.logo svg { width: 40px; height: 40px; transition: transform .5s var(--ease); }
+.logo:hover svg { transform: rotate(-12deg) scale(1.06); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.logo-text { display: grid; line-height: 1; }
+.logo-text b { font: 800 1.2rem var(--head); letter-spacing: -0.01em; }
+.logo-text small { font: 700 0.62rem var(--head); letter-spacing: 0.34em; color: var(--gold-bright); margin-top: 4px; }
+.menu { display: flex; gap: 34px; list-style: none; margin: 0; padding: 0; }
+.menu a { position: relative; color: rgba(255,255,255,.82); text-decoration: none; font: 600 0.95rem var(--head); }
+.menu a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--gold-bright); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease); }
+.menu a:hover { color: var(--white); }
+.menu a:hover::after { transform: scaleX(1); }
+.nav .btn { padding: 11px 20px; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; isolation: isolate; overflow: hidden; background: var(--navy); color: var(--white); margin-top: -76px; padding-top: 76px; }
+#stars { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.glow { position: absolute; border-radius: 50%; filter: blur(70px); z-index: -2; opacity: .55; }
+.glow.g1 { width: 520px; height: 520px; background: #2b4a8f; top: -160px; left: -120px; animation: drift 16s ease-in-out infinite alternate; }
+.glow.g2 { width: 420px; height: 420px; background: #8a6420; bottom: -200px; right: 8%; opacity: .35; animation: drift 19s ease-in-out infinite alternate-reverse; }
+@keyframes drift { to { transform: translate(80px, 60px) scale(1.12); } }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; align-items: center; padding-block: clamp(56px, 9vw, 110px) clamp(72px, 10vw, 120px); }
+.badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 14px 8px 10px; border-radius: 999px;
+  background: rgba(224,180,90,.12); border: 1px solid rgba(224,180,90,.35);
+  font: 600 0.85rem var(--head); color: var(--gold-bright);
+}
+.badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold-bright); box-shadow: 0 0 0 0 rgba(224,180,90,.7); animation: pulse 2.2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(224,180,90,0); } 100% { box-shadow: 0 0 0 0 rgba(224,180,90,0); } }
+.hero h1 { font-size: clamp(2.7rem, 6.4vw, 4.9rem); line-height: 1.02; font-weight: 800; margin-top: 22px; }
+.hero h1 .gold {
+  color: var(--gold-bright);
+  background: linear-gradient(100deg, var(--gold) 0%, var(--gold-bright) 40%, #f5d79a 50%, var(--gold-bright) 60%, var(--gold) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: goldsheen 6s linear infinite;
+}
+@keyframes goldsheen { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+.hero .intro { margin-top: 22px; font-size: 1.14rem; color: rgba(255,255,255,.78); max-width: 33em; }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+
+/* word-by-word headline entrance */
+.h-word { display: inline-block; animation: rise .9s var(--ease) both; }
+@keyframes rise { from { transform: translateY(26px); opacity: .001; filter: blur(6px); } }
+.enter { animation: rise .9s var(--ease) both; }
+
+/* Picker card */
+.picker {
+  position: relative; background: var(--white); color: var(--ink);
+  border-radius: 24px; padding: 28px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.55);
+  animation: rise 1s var(--ease) .45s both, float 7s ease-in-out 1.5s infinite;
+}
+@keyframes float { 50% { transform: translateY(-10px); } }
+.picker::before { /* animated gold border */
+  content: ""; position: absolute; inset: -2px; border-radius: 26px; z-index: -1;
+  background: conic-gradient(from var(--a, 0deg), var(--gold), transparent 30%, transparent 70%, var(--gold-bright));
+  animation: border-spin 6s linear infinite;
+}
+@property --a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes border-spin { to { --a: 360deg; } }
+.picker-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.picker-top .eyebrow { color: var(--navy); }
+.step { font: 600 0.8rem var(--head); color: var(--muted); }
+.progress { height: 4px; background: var(--line); border-radius: 4px; margin-top: 14px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 33.33%; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); border-radius: 4px; transform-origin: left; animation: grow 1.2s var(--ease) 1s both; }
+@keyframes grow { from { transform: scaleX(0); } }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+.opt {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  padding: 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--white);
+  font: 600 0.95rem var(--head); color: var(--ink); cursor: pointer; text-align: left;
+  transition: border-color .2s, background .2s, transform .2s var(--ease);
+}
+.opt:hover { border-color: #c9cfdd; transform: translateY(-2px); }
+.opt svg { width: 22px; height: 22px; flex: none; color: var(--navy-3); transition: color .2s, transform .3s var(--ease); }
+.opt[aria-pressed="true"] { border-color: var(--gold); background: #fbf6ec; }
+.opt[aria-pressed="true"] svg { color: var(--gold); transform: scale(1.12); }
+.opt .tick { position: absolute; top: 8px; right: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--gold); transform: scale(0); transition: transform .3s var(--ease); }
+.opt .tick::after { content: ""; position: absolute; left: 5px; top: 3px; width: 4px; height: 7px; border: solid var(--white); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.opt[aria-pressed="true"] .tick { transform: scale(1); }
+.picker .btn { width: 100%; margin-top: 18px; background: var(--navy); color: var(--white); }
+.picker .btn:hover { background: var(--navy-3); }
+.picker .btn span.sel { display: inline-block; }
+.picker .btn span.sel.swap { animation: swap .35s var(--ease); }
+@keyframes swap { from { transform: translateY(8px); opacity: 0; } }
+
+/* ---------- Loan types strip (marquee) ---------- */
+.strip { background: var(--gold); color: var(--navy); overflow: hidden; border-block: 1px solid rgba(14,27,56,.15); }
+.strip-track { display: flex; width: max-content; animation: marquee 32s linear infinite; padding-block: 18px; }
+.strip:hover .strip-track { animation-play-state: paused; }
+.strip-track span { display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font: 700 1.05rem var(--head); white-space: nowrap; }
+.strip-track span::after { content: "✦"; font-size: .8rem; opacity: .7; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- Sections ---------- */
+section { padding-block: clamp(80px, 10vw, 128px); }
+.sec-head { max-width: 640px; margin-bottom: 52px; }
+.sec-head h2 { font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1.08; margin-top: 12px; font-weight: 800; color: var(--navy); }
+.sec-head p { margin-top: 16px; color: var(--muted); font-size: 1.08rem; }
+
+/* Scroll reveal: content is visible by default; browsers with scroll timelines animate it in. */
+@supports (animation-timeline: view()) {
+  .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  @keyframes reveal { from { opacity: .001; transform: translateY(40px) scale(.98); } }
+}
+
+/* Loans */
+.loan-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.card {
+  position: relative; background: var(--white); border: 1px solid var(--line); border-radius: 22px;
+  padding: 28px; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s;
+  transform-style: preserve-3d;
+}
+.card:hover { box-shadow: 0 30px 60px -30px rgba(14,27,56,.35); border-color: #d3d8e4; }
+.card .ico { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: #eef1f8; color: var(--navy-3); transition: transform .4s var(--ease), background .3s, color .3s; }
+.card:hover .ico { transform: rotate(-8deg) scale(1.08); background: var(--navy); color: var(--gold-bright); }
+.card .ico svg { width: 26px; height: 26px; }
+.card h3 { font-size: 1.22rem; color: var(--navy); }
+.card p { color: var(--muted); font-size: 0.97rem; }
+.card.featured {
+  grid-column: span 4; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center;
+  background: var(--navy); color: var(--white); border-color: var(--navy); padding: clamp(28px, 4vw, 48px); overflow: hidden;
+}
+.card.featured h3 { color: var(--white); font-size: clamp(1.7rem, 3.4vw, 2.4rem); margin-top: 12px; }
+.card.featured p { color: rgba(255,255,255,.75); font-size: 1.08rem; margin-top: 14px; max-width: 30em; }
+.card.featured .eyebrow { color: var(--gold-bright); display: inline-flex; padding: 6px 12px; border-radius: 999px; background: rgba(224,180,90,.14); }
+.card.featured .btn { margin-top: 26px; }
+.house { position: relative; justify-self: center; width: min(100%, 360px); aspect-ratio: 1; max-width: 100%; }
+.house svg { width: 100%; height: 100%; overflow: visible; }
+.house .ring { transform-origin: 180px 180px; animation: spin 40s linear infinite; }
+.house .home { animation: float 6s ease-in-out infinite; }
+.house .key { transform-origin: 270px 250px; animation: dangle 3.5s ease-in-out infinite; }
+@keyframes dangle { 50% { transform: rotate(12deg); } }
+
+/* How it works */
+.how { background: var(--white); }
+.steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; counter-reset: s; }
+.steps::before { content: ""; position: absolute; top: 34px; left: 8%; right: 8%; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 10px, transparent 10px 18px); }
+.steps .line { position: absolute; top: 34px; left: 8%; right: 8%; height: 2px; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); transform-origin: left; transform: scaleX(1); }
+@supports (animation-timeline: view()) {
+  .steps .line { animation: grow linear both; animation-timeline: view(); animation-range: entry 20% cover 50%; }
+}
+.stepc { position: relative; min-width: 0; }
+.num {
+  position: relative; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--navy); color: var(--gold-bright); font: 800 1.25rem var(--head); font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 8px var(--white);
+  transition: transform .4s var(--ease);
+}
+.stepc:hover .num { transform: scale(1.08) rotate(-6deg); }
+.stepc h3 { font-size: 1.35rem; color: var(--navy); margin-top: 26px; }
+.stepc p { color: var(--muted); margin-top: 10px; max-width: 26em; }
+
+/* About */
+.about-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 64px; align-items: center; }
+.photo {
+  position: relative; aspect-ratio: 4 / 5; max-width: 100%; border-radius: 26px; overflow: hidden;
+  background: linear-gradient(160deg, var(--navy-2), var(--navy));
+  display: grid; place-items: center; color: rgba(255,255,255,.6); font: 600 1rem var(--head); letter-spacing: .08em;
+}
+.photo::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 20%, rgba(224,180,90,.35), transparent 55%); animation: drift 12s ease-in-out infinite alternate; }
+.photo span { position: relative; padding: 10px 16px; border: 1px dashed rgba(255,255,255,.35); border-radius: 10px; }
+.photo.has-img { background: var(--navy); }
+.photo img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.photo-wrap { max-width: 360px; }
+.photo-wrap { position: relative; }
+.photo-wrap .chip {
+  position: absolute; right: -14px; bottom: 34px; background: var(--white); border-radius: 16px; padding: 14px 16px;
+  box-shadow: 0 20px 40px -20px rgba(14,27,56,.45); display: flex; align-items: center; gap: 10px;
+  font: 700 0.9rem var(--head); color: var(--navy); animation: float 6s ease-in-out infinite;
+}
+/* About banner: full-width photo with the quote card lifted over its lower edge */
+#about { padding-top: 0; }
+.banner { position: relative; height: clamp(300px, 38vw, 560px); overflow: hidden; background: var(--navy); }
+.banner img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; transform-origin: 50% 60%; animation: kenburns 26s ease-in-out infinite alternate; }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08) translateX(-1.5%); } }
+.banner::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14,27,56,.4) 0%, rgba(14,27,56,0) 22%); }
+.banner-tag { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); z-index: 1; white-space: nowrap;
+  padding: 8px 16px; border-radius: 999px; background: rgba(14,27,56,.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(224,180,90,.45); color: #f3d68f; font: 700 .74rem var(--head); letter-spacing: .16em; text-transform: uppercase; }
+.about-card { position: relative; z-index: 2; max-width: 900px; margin: clamp(28px, 4vw, 48px) auto 0; background: var(--white); border-radius: 28px;
+  padding: clamp(40px, 5vw, 64px) clamp(24px, 5vw, 64px); text-align: center; box-shadow: 0 40px 80px -40px rgba(14,27,56,.5); }
+.about-card .chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: #fbf5e8;
+  border: 1px solid rgba(200,150,58,.35); font: 700 .88rem var(--head); color: var(--navy); }
+.about-card blockquote { margin-top: 46px; }
+.about-card blockquote::before { left: 50%; transform: translateX(-50%); top: -62px; }
+.about-card .name-line { justify-content: center; flex-wrap: wrap; }
+.chip svg { width: 22px; height: 22px; color: var(--gold); }
+blockquote { margin: 18px 0 0; font: 600 clamp(1.5rem, 3vw, 2.15rem)/1.3 var(--head); color: var(--navy); letter-spacing: -0.015em; position: relative; }
+blockquote::before { content: "\201C"; position: absolute; left: -6px; top: -54px; font-size: 6rem; color: var(--gold); opacity: .3; line-height: 1; }
+.name-line { margin-top: 26px; display: flex; align-items: center; gap: 14px; color: var(--muted); font-weight: 500; }
+.name-line::before { content: ""; width: 36px; height: 2px; background: var(--gold); }
+.name-line b { color: var(--navy); font-family: var(--head); }
+
+/* Contact */
+.contact { background: var(--navy); color: var(--white); position: relative; overflow: hidden; isolation: isolate; }
+.contact .glow.g1 { top: auto; bottom: -260px; left: -160px; }
+.contact-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 60px; align-items: start; }
+.contact h2 { font-size: clamp(2.1rem, 4.6vw, 3.3rem); line-height: 1.06; font-weight: 800; margin-top: 12px; }
+.contact .intro { margin-top: 16px; color: rgba(255,255,255,.75); font-size: 1.08rem; }
+.details { list-style: none; padding: 0; margin: 34px 0 0; display: grid; gap: 14px; }
+.details li { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.details .di { width: 44px; height: 44px; border-radius: 12px; flex: none; display: grid; place-items: center; background: rgba(255,255,255,.08); color: var(--gold-bright); transition: background .3s, transform .3s var(--ease); }
+.details li:hover .di { background: var(--gold); color: var(--navy); transform: rotate(-8deg); }
+.details .di svg { width: 20px; height: 20px; }
+.details span { overflow-wrap: anywhere; }
+form { background: var(--white); color: var(--ink); border-radius: 24px; padding: clamp(22px, 3vw, 34px); display: grid; grid-template-columns: 1fr 1fr; gap: 16px; box-shadow: 0 40px 80px -40px rgba(0,0,0,.6); }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+label { font: 600 0.85rem var(--head); color: var(--navy); }
+input, select, textarea {
+  width: 100%; font: 400 1rem var(--body); color: var(--ink); background: var(--paper);
+  border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 14px;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+textarea { min-height: 120px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); background: var(--white); box-shadow: 0 0 0 4px rgba(184,134,43,.15); }
+form .btn { grid-column: 1 / -1; }
+.form-note { grid-column: 1 / -1; font-size: .92rem; min-height: 1.4em; color: var(--muted); }
+.form-note.ok { color: #1f7a4d; font-weight: 600; }
+.form-note.err { color: #b3372e; font-weight: 600; }
+.form-note:empty { display: none; }
+.enq-fields { display: contents; }
+.field-err { margin: 0; font-size: .85rem; font-weight: 600; color: #b3372e; }
+.field-err:empty { display: none; }
+.field .hint { margin: 0; font-size: .85rem; color: var(--muted); }
+[aria-invalid="true"] { border-color: #b3372e !important; background: #fdf4f3 !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.btn[disabled] { opacity: .7; cursor: progress; transform: none; }
+.thanks { grid-column: 1 / -1; text-align: center; padding: 28px 8px; display: grid; gap: 10px; justify-items: center; animation: rise .7s var(--ease) both; }
+.thanks h3 { font-size: 1.6rem; color: var(--navy); }
+.thanks p { color: var(--muted); max-width: 30em; }
+.thanks-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 1.8rem; font-weight: 800; color: var(--navy); background: linear-gradient(135deg, var(--gold-bright), var(--gold)); }
+
+/* Footer */
+footer { background: #0a1429; color: rgba(255,255,255,.66); font-size: .9rem; padding-block: 48px 36px; }
+.foot-top { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.foot-legal { margin-top: 24px; max-width: 70em; line-height: 1.7; font-size: .84rem; }
+.copy { margin-top: 18px; font-size: .84rem; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .hero-grid, .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 44px; }
+  .loan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card.featured { grid-column: 1 / -1; grid-template-columns: 1fr; }
+  .house { width: min(100%, 260px); }
+  .photo-wrap { max-width: 420px; }
+}
+@media (max-width: 720px) {
+  .menu { display: none; }
+  .steps { grid-template-columns: 1fr; gap: 36px; }
+  .steps::before, .steps .line { top: 0; bottom: 0; left: 33px; right: auto; width: 2px; height: auto; }
+  .steps::before { background: repeating-linear-gradient(180deg, var(--line) 0 10px, transparent 10px 18px); }
+  .steps .line { background: linear-gradient(180deg, var(--gold), var(--gold-bright)); transform-origin: top; animation: none; }
+  .stepc { padding-left: 92px; }
+  .num { position: absolute; left: 0; top: 0; }
+  .stepc h3 { margin-top: 14px; }
+}
+@media (max-width: 520px) {
+  .loan-grid, form { grid-template-columns: 1fr; }
+  .nav .btn { padding: 10px 14px; font-size: .85rem; }
+  .logo-text b { font-size: 1.05rem; }
+  .photo-wrap .chip { right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Gold Star logo mark (concept A) -->
+  <symbol id="logo-mark" viewBox="0 0 120 120">
+    <circle cx="60" cy="62" r="50" fill="none" stroke="#e0b45a" stroke-width="2.5" stroke-opacity=".45"/>
+    <g stroke-linejoin="round" stroke-width=".6">
+      <polygon points="60,62 47.66,45.01 60,12" fill="#f3d68f" stroke="#f3d68f"/>
+      <polygon points="60,62 60,12 72.34,45.01" fill="#c8963a" stroke="#c8963a"/>
+      <polygon points="60,62 72.34,45.01 107.55,46.55" fill="#f3d68f" stroke="#f3d68f"/>
+      <polygon points="60,62 107.55,46.55 79.97,68.49" fill="#c8963a" stroke="#c8963a"/>
+      <polygon points="60,62 79.97,68.49 89.39,102.45" fill="#f3d68f" stroke="#f3d68f"/>
+      <polygon points="60,62 89.39,102.45 60,83" fill="#c8963a" stroke="#c8963a"/>
+      <polygon points="60,62 60,83 30.61,102.45" fill="#f3d68f" stroke="#f3d68f"/>
+      <polygon points="60,62 30.61,102.45 40.03,68.49" fill="#c8963a" stroke="#c8963a"/>
+      <polygon points="60,62 40.03,68.49 12.45,46.55" fill="#f3d68f" stroke="#f3d68f"/>
+      <polygon points="60,62 12.45,46.55 47.66,45.01" fill="#c8963a" stroke="#c8963a"/>
+    </g>
+    <path class="spk" d="M101 12 Q102.28 18.72 109 20 Q102.28 21.28 101 28 Q99.72 21.28 93 20 Q99.72 18.72 101 12Z" fill="#e0b45a"/>
+    <circle cx="16" cy="104" r="2.6" fill="#e0b45a" fill-opacity=".8"/>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-refi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-biz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/><path d="M3 12h18"/></symbol>
+  <symbol id="i-invest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20V12l4-3 4 3v8"/><path d="M15 20V8l4-3v15"/><path d="M14 4l3-1 1 3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
+
+<!-- 1. Header -->
+<header class="site-header" id="top">
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="Star Deals Finance home">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#logo-mark"/></svg>
+      <span class="logo-text"><b>Star Deals</b><small>FINANCE</small></span>
+    </a>
+    <ul class="menu">
+      <li><a href="#loans">Loans</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <a class="btn btn-gold" href="#contact">Book a call</a>
+  </div>
+</header>
+
+<main>
+  <!-- 2. Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div class="glow g1"></div><div class="glow g2"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <span class="badge enter" style="animation-delay:.05s"><span class="dot"></span>Mortgage &amp; finance broker</span>
+        <h1 id="hero-title" data-split>Smarter lending, <span class="gold">personally</span> handled.</h1>
+        <p class="intro enter" style="animation-delay:.55s">Home, car, personal and business loans. We compare lenders, explain every option clearly and manage it all through to settlement.</p>
+        <div class="cta enter" style="animation-delay:.7s">
+          <a class="btn btn-gold" href="#contact">Get started <span class="arrow">→</span></a>
+          <a class="btn btn-line" href="#contact"><svg width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>Call 0490 170 880</a>
+        </div>
+      </div>
+
+      <div class="picker" role="group" aria-labelledby="picker-label">
+        <div class="picker-top">
+          <span class="eyebrow" id="picker-label">I'm looking for</span>
+          <span class="step">Step 1 of 3</span>
+        </div>
+        <div class="progress"><i></i></div>
+        <div class="options" id="options">
+          <button type="button" class="opt" aria-pressed="true" data-loan="Home loan"><svg><use href="#i-home"/></svg>Home loan<span class="tick"></span></button>
+          <button type="button" class="opt" aria-pressed="false" data-loan="Refinance"><svg><use href="#i-refi"/></svg>Refinance<span class="tick"></span></button>
+          <button type="button" class="opt" aria-pressed="false" data-loan="Car loan"><svg><use href="#i-car"/></svg>Car loan<span class="tick"></span></button>
+          <button type="button" class="opt" aria-pressed="false" data-loan="Personal loan"><svg><use href="#i-person"/></svg>Personal loan<span class="tick"></span></button>
+          <button type="button" class="opt" aria-pressed="false" data-loan="Business loan"><svg><use href="#i-biz"/></svg>Business loan<span class="tick"></span></button>
+          <button type="button" class="opt" aria-pressed="false" data-loan="Investment loan"><svg><use href="#i-invest"/></svg>Investment loan<span class="tick"></span></button>
+        </div>
+        <button type="button" class="btn" id="continue">Continue with&nbsp;<span class="sel" id="sel">Home loan</span> <span class="arrow">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Loan types strip -->
+  <div class="strip" aria-label="Loan types">
+    <div class="strip-track">
+      <span>Home loans</span><span>Refinancing</span><span>Car finance</span><span>Personal loans</span><span>Business lending</span><span>Investment property</span>
+      <span aria-hidden="true">Home loans</span><span aria-hidden="true">Refinancing</span><span aria-hidden="true">Car finance</span><span aria-hidden="true">Personal loans</span><span aria-hidden="true">Business lending</span><span aria-hidden="true">Investment property</span>
+    </div>
+  </div>
+
+  <!-- 4. Loans -->
+  <section id="loans">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Loans</span>
+        <h2>Every kind of loan. One trusted broker.</h2>
+        <p>We work across a panel of lenders, so the advice is about what suits you, not what one bank wants to sell.</p>
+      </div>
+      <div class="loan-grid">
+        <article class="card featured reveal">
+          <div>
+            <span class="eyebrow">Most popular</span>
+            <h3>Home loans &amp; refinancing</h3>
+            <p>First home, next home or a better rate on the one you have. We structure the loan around your budget and goals.</p>
+            <a class="btn btn-gold" href="#contact" data-prefill="Home loan">Get started <span class="arrow">→</span></a>
+          </div>
+          <div class="house" aria-hidden="true">
+            <svg viewBox="0 0 360 360">
+              <g class="ring">
+                <circle cx="180" cy="180" r="160" fill="none" stroke="#e0b45a" stroke-opacity=".35" stroke-dasharray="4 10"/>
+                <circle cx="180" cy="20" r="6" fill="#e0b45a"/>
+                <circle cx="340" cy="180" r="4" fill="#e0b45a" fill-opacity=".7"/>
+              </g>
+              <circle cx="180" cy="180" r="118" fill="#16274d"/>
+              <g class="home">
+                <path d="M110 178 180 120l70 58" fill="none" stroke="#e0b45a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M126 170v74h108v-74" fill="#22386a" stroke="#ffffff" stroke-opacity=".9" stroke-width="6" stroke-linejoin="round"/>
+                <rect x="166" y="200" width="28" height="44" rx="4" fill="#e0b45a"/>
+                <rect x="140" y="186" width="18" height="18" rx="3" fill="#ffffff" fill-opacity=".85"/>
+                <rect x="202" y="186" width="18" height="18" rx="3" fill="#ffffff" fill-opacity=".85"/>
+              </g>
+              <g class="key">
+                <line x1="270" y1="230" x2="270" y2="250" stroke="#ffffff" stroke-width="3"/>
+                <circle cx="270" cy="262" r="12" fill="none" stroke="#e0b45a" stroke-width="6"/>
+                <path d="M270 274v26m0-10h10m-10 8h7" stroke="#e0b45a" stroke-width="6" stroke-linecap="round" fill="none"/>
+              </g>
+            </svg>
+          </div>
+        </article>
+        <article class="card reveal" data-tilt>
+          <div class="ico"><svg><use href="#i-car"/></svg></div>
+          <h3>Car finance</h3>
+          <p>New, used or dealer. Pre-approval so you can negotiate like a cash buyer.</p>
+        </article>
+        <article class="card reveal" data-tilt>
+          <div class="ico"><svg><use href="#i-person"/></svg></div>
+          <h3>Personal loans</h3>
+          <p>Renovations, debt consolidation or life's big moments, with clear costs up front.</p>
+        </article>
+        <article class="card reveal" data-tilt>
+          <div class="ico"><svg><use href="#i-biz"/></svg></div>
+          <h3>Business lending</h3>
+          <p>Working capital, equipment and commercial finance to help you grow.</p>
+        </article>
+        <article class="card reveal" data-tilt>
+          <div class="ico"><svg><use href="#i-invest"/></svg></div>
+          <h3>Investment property</h3>
+          <p>Lending structured around your portfolio and long-term plans.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. How it works -->
+  <section id="process" class="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Process</span>
+        <h2>How it works</h2>
+      </div>
+      <div class="steps">
+        <span class="line" aria-hidden="true"></span>
+        <div class="stepc reveal"><div class="num">01</div><h3>Talk it through</h3><p>A relaxed conversation about your goals, timing and what you can comfortably afford.</p></div>
+        <div class="stepc reveal"><div class="num">02</div><h3>Compare with clarity</h3><p>A shortlist from our lender panel, with costs and features laid out side by side.</p></div>
+        <div class="stepc reveal"><div class="num">03</div><h3>Settle with confidence</h3><p>We manage the application, paperwork and lender follow-ups right through to settlement.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. About -->
+  <section id="about">
+    <div class="banner">
+      <img src="https://static.wixstatic.com/media/c757d7_0ff66858acf441f3b1bdf6b770d2a5aa~mv2.webp" alt="Preet Grover walking along the waterfront while on a call" width="2000" height="419" loading="lazy">
+      <span class="banner-tag">Meet your broker</span>
+    </div>
+    <div class="wrap">
+      <div class="about-card reveal">
+        <span class="chip"><svg><use href="#i-shield"/></svg>15+ years of experience</span>
+        <blockquote>I started Star Deals Finance so every client gets honest advice, clear options and one person who looks after them from the first chat right through to settlement day.</blockquote>
+        <p class="name-line"><span><b>Preet Grover</b> · Founder &amp; Finance Broker · Over 15 years of experience</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Contact -->
+  <section id="contact" class="contact">
+    <div class="glow g1"></div>
+    <div class="wrap contact-grid">
+      <div class="reveal">
+        <span class="eyebrow" style="color:var(--gold-bright)">Contact</span>
+        <h2>Let's find your right loan.</h2>
+        <p class="intro">Leave your details and we'll reply within one business day.</p>
+        <ul class="details">
+          <li><span class="di"><svg><use href="#i-phone"/></svg></span><span>0490 170 880</span></li>
+          <li><span class="di"><svg><use href="#i-mail"/></svg></span><span>support@stardealsfinance.com.au</span></li>
+          <li><span class="di"><svg><use href="#i-pin"/></svg></span><span>76 O G Road, Klemzig</span></li>
+        </ul>
+      </div>
+      <form id="enquiry" class="reveal" novalidate>
+        <div id="enq-fields" class="enq-fields"></div>
+        <button class="btn btn-gold" type="submit" id="enq-submit"><span id="enq-submit-label">Send enquiry</span> <span class="arrow">→</span></button>
+        <p class="form-note" id="form-note" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- 8. Footer -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="logo" href="#top" aria-label="Star Deals Finance home">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#logo-mark"/></svg>
+        <span class="logo-text"><b>Star Deals</b><small>FINANCE</small></span>
+      </a>
+      <span>Star Deals Finance · support@stardealsfinance.com.au · 0490 170 880</span>
+    </div>
+    <p class="foot-legal">Star Deals Finance · ABN 33 667 220 804 · Credit Representative No. 549057. Information on this website is general in nature and does not take into account your objectives, financial situation or needs. All loans are subject to lender approval, terms, conditions, fees and charges.</p>
+    <p class="copy">© 2026 Star Deals Finance</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Headline: split into words for a staggered entrance */
+  const h1 = document.querySelector("[data-split]");
+  if (!reduce) {
+    let i = 0;
+    const wrapWords = node => {
+      [...node.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(part => {
+            if (!part.trim()) { frag.appendChild(document.createTextNode(part)); return; }
+            const s = document.createElement("span");
+            s.className = "h-word"; s.textContent = part;
+            s.style.animationDelay = (0.15 + i++ * 0.08) + "s";
+            frag.appendChild(s);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) {
+          n.classList.add("h-word");
+          n.style.animationDelay = (0.15 + i++ * 0.08) + "s, 0s";
+          n.style.animationName = "rise, goldsheen";
+          n.style.animationDuration = ".9s, 6s";
+          n.style.animationIterationCount = "1, infinite";
+          n.style.animationTimingFunction = "cubic-bezier(.2,.7,.2,1), linear";
+          n.style.animationFillMode = "both, none";
+        }
+      });
+    };
+    wrapWords(h1);
+  }
+
+  /* Sticky header background after scrolling */
+  const header = document.querySelector(".site-header");
+  const onScroll = () => header.classList.toggle("scrolled", scrollY > 30);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  /* Loan picker */
+  const opts = [...document.querySelectorAll(".opt")];
+  const sel = document.getElementById("sel");
+  let chosen = "Home loan";
+  opts.forEach(b => b.addEventListener("click", () => {
+    opts.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    chosen = b.dataset.loan;
+    sel.textContent = chosen;
+    sel.classList.remove("swap"); void sel.offsetWidth; sel.classList.add("swap");
+  }));
+  const goToContact = loan => {
+    if (loan && window.sdfPrefillLoan) window.sdfPrefillLoan(loan);
+    document.getElementById("contact").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    setTimeout(() => { const first = document.querySelector("#enquiry input, #enquiry select, #enquiry textarea"); if (first) first.focus({ preventScroll: true }); }, reduce ? 0 : 700);
+  };
+  document.getElementById("continue").addEventListener("click", () => goToContact(chosen));
+  document.querySelectorAll("[data-prefill]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); goToContact(a.dataset.prefill); }));
+
+  /* Card tilt on pointer */
+  if (!reduce && matchMedia("(hover: hover)").matches) {
+    document.querySelectorAll("[data-tilt]").forEach(card => {
+      card.addEventListener("pointermove", e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-4px)`;
+      });
+      card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+    });
+  }
+
+  /* Hero: drifting gold stars */
+  const c = document.getElementById("stars"), ctx = c.getContext("2d");
+  let W, H, dpr, pts = [];
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = c.clientWidth; H = c.clientHeight;
+    c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(140, W * H / 9000));
+    pts = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() < 0.08 ? 2.2 : Math.random() * 1.3 + 0.3,
+      vy: -(Math.random() * 0.15 + 0.03), vx: (Math.random() - 0.5) * 0.06,
+      t: Math.random() * Math.PI * 2, gold: Math.random() < 0.35
+    }));
+  }
+  function sparkle(x, y, r, a) {
+    ctx.fillStyle = `rgba(224,180,90,${a})`;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const rr = i % 2 ? r * 0.35 : r * 2.4, ang = i * Math.PI / 4;
+      ctx.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of pts) {
+      if (!reduce) { p.x += p.vx; p.y += p.vy; if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; } }
+      const a = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.0015 + p.t));
+      if (p.r > 2) sparkle(p.x, p.y, p.r, a);
+      else { ctx.fillStyle = p.gold ? `rgba(224,180,90,${a})` : `rgba(255,255,255,${a * 0.8})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  size(); draw(0);
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (reduce) draw(0); }, 150); });
+})();
+</script>
+<script type="module" src="/js/enquiry.js"></script>
+</body>
+</html>
